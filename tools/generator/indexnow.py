@@ -8,7 +8,9 @@
 import re
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import requests
 import yaml
@@ -22,6 +24,58 @@ MAX_PER_REQUEST = 10000
 SLEEP_BETWEEN_ENDPOINTS = 3
 
 
+SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+
+
+def sitemap_page_urls(path, domain):
+    """Read page URLs from the generated sitemap files; never fetch remote XML."""
+    root = ET.parse(path).getroot()
+
+    def locations(root, tag, source):
+        out = set()
+        for entry in root.findall(f"{SITEMAP_NS}{tag}"):
+            loc = entry.findtext(f"{SITEMAP_NS}loc", "").strip()
+            if not loc:
+                raise ValueError(f"{source}: missing loc")
+            out.add(loc)
+        return out
+
+    def page_locations(root, source):
+        pages = locations(root, "url", source)
+        for loc in pages:
+            url = urlsplit(loc)
+            if (
+                url.scheme != "https" or url.netloc != domain or url.fragment
+                or url.path.lower().endswith(".xml")
+            ):
+                raise ValueError(f"{source}: unexpected page URL {loc}")
+        return pages
+
+    if root.tag == f"{SITEMAP_NS}urlset":
+        return page_locations(root, path)
+    if root.tag != f"{SITEMAP_NS}sitemapindex":
+        raise ValueError(f"{path}: unsupported sitemap root {root.tag}")
+
+    children = locations(root, "sitemap", path)
+    if not children:
+        raise ValueError(f"{path}: empty sitemap index")
+
+    pages = set()
+    for loc in sorted(children):
+        url = urlsplit(loc)
+        if (
+            url.scheme != "https" or url.netloc != domain or url.query or url.fragment
+            or not re.fullmatch(r"/sitemap-(?:core|[0-9]{2,})\.xml", url.path)
+        ):
+            raise ValueError(f"{path}: unexpected generated child sitemap {loc}")
+        child_path = path.parent / url.path[1:]
+        child = ET.parse(child_path).getroot()
+        if child.tag != f"{SITEMAP_NS}urlset":
+            raise ValueError(f"{child_path}: expected urlset, got {child.tag}")
+        pages.update(page_locations(child, child_path))
+    return pages
+
+
 def main():
     if not SITEMAP.exists():
         print(f"에러: {SITEMAP} 없음. 먼저 hugo build 를 실행할 것", file=sys.stderr)
@@ -33,8 +87,11 @@ def main():
     key = site["indexnow"]["key"]
     endpoints = site["indexnow"]["endpoints"]
 
-    sitemap_xml = SITEMAP.read_text(encoding="utf-8")
-    current = set(re.findall(r"<loc>(.*?)</loc>", sitemap_xml))
+    try:
+        current = sitemap_page_urls(SITEMAP, domain)
+    except (OSError, ValueError, ET.ParseError) as e:
+        print(f"에러: 사이트맵을 읽을 수 없음: {e}", file=sys.stderr)
+        sys.exit(1)
 
     SUBMITTED.parent.mkdir(parents=True, exist_ok=True)
     submitted = set(SUBMITTED.read_text(encoding="utf-8").splitlines()) if SUBMITTED.exists() else set()

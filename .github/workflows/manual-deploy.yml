@@ -20,6 +20,9 @@ jobs:
           TZ: Asia/Seoul
         run: hugo --minify --gc --baseURL "${{ secrets.SITE_URL }}"
 
+      - name: Split sitemaps (core + 200 URL parts)
+        run: python3 tools/sitemap_split.py public
+
       - name: Deploy (Wrangler direct upload)
         uses: cloudflare/wrangler-action@v3
         with:

@@ -12,3 +12,9 @@ buildExpired = false
 
 [params]
   rssSections = ["guide"]
+
+# 속성값 따옴표 유지: 검색·AI 감사 도구가 canonical·description을 안정적으로 읽도록 한다.
+[minify]
+  [minify.tdewolff]
+    [minify.tdewolff.html]
+      keepQuotes = true

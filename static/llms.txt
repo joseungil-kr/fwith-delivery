@@ -1,0 +1,71 @@
+# 꽃이랑 근조화환 (fwith.kr)
+
+> 전국 장례식장에 근조화환을 당일 배송하는 꽃이랑의 정적 안내 사이트입니다. 지역별 장례식장 목록과 주소, 근조화환 가격, 리본 문구 예시, 배송 소요시간, 주문·결제·환불 절차를 제공합니다.
+
+## 사업자 정보
+- 브랜드: 꽃이랑 근조화환
+- 법인명: (주)해피꽃배달 / 대표: 조남길 / 사업자등록번호: 417-81-51220
+- 통신판매업 신고: 제2017-부산부산진-0222호
+- 주소: 부산광역시 동구 중앙대로 328, 10층(초량동, 금산빌딩)
+- 대표 전화: 1844-0644 (24시간 주문 접수)
+- 이메일: customer@fwith.kr
+- 개인정보 보호책임자: 조승일
+
+## 운영·배송·가격
+- 접수 시간: 매일 08:00~23:00 (24시간 전화 접수)
+- 배송: 전국 장례식장 배송, 접수 후 통상 3시간 이내 빈소 안착 (지역에 따라 소요시간 상이)
+- 배송비: 가격에 포함 (제외 지역 없음)
+- 가격: 근조 3단 화환 59,000원 / 근조 고급 3단 화환 79,000원 / 근조 특대 3단 화환 109,000원 / 근조 특특대 3단 화환 149,000원
+- 결제: 전화주문 후 카드결제 또는 무통장입금
+- 취소·환불: 화환 제작 전 취소·환불 가능
+
+## 주요 페이지
+- 홈: https://fwith.kr/
+- 장례식장 목록 허브: https://fwith.kr/funeral/
+- 지역별 안내 허브: https://fwith.kr/area/
+- 가이드 허브: https://fwith.kr/guide/
+- 이용 안내 허브: https://fwith.kr/page/
+
+## 가이드
+- 근조화환 보내는 시기와 예절: https://fwith.kr/guide/etiquette/
+- 근조화환 주문 방법: https://fwith.kr/guide/order-guide/
+- 근조화환 가격 안내: https://fwith.kr/guide/price/
+- 근조화환 3단과 5단 차이: https://fwith.kr/guide/3dan-5dan/
+- 근조 리본 문구 총정리: https://fwith.kr/guide/ribbon/
+- 화환과 꽃바구니 차이: https://fwith.kr/guide/wreath-vs-basket/
+- 병원 장례식장 화환 반입 규정: https://fwith.kr/guide/hospital-wreath-rules/
+- 부의금·조의금 안내: https://fwith.kr/guide/condolence-money/
+- 지역별 근조화환 배송 소요시간: https://fwith.kr/guide/delivery-time/
+- 회사·단체 명의 근조화환: https://fwith.kr/guide/company-wreath/
+
+## 이용 안내·정책
+- 회사 소개: https://fwith.kr/page/about/
+- 이용약관: https://fwith.kr/page/terms/
+- 개인정보 처리방침: https://fwith.kr/page/privacy/
+- 취소 및 환불 규정: https://fwith.kr/page/refund/
+
+## 지역 허브 (시·도)
+- 서울: https://fwith.kr/area/서울/
+- 부산: https://fwith.kr/area/부산/
+- 대구: https://fwith.kr/area/대구/
+- 인천: https://fwith.kr/area/인천/
+- 광주: https://fwith.kr/area/광주/
+- 대전: https://fwith.kr/area/대전/
+- 울산: https://fwith.kr/area/울산/
+- 세종: https://fwith.kr/area/세종/
+- 경기: https://fwith.kr/area/경기/
+- 강원: https://fwith.kr/area/강원/
+- 충북: https://fwith.kr/area/충북/
+- 충남: https://fwith.kr/area/충남/
+- 전북: https://fwith.kr/area/전북/
+- 전남: https://fwith.kr/area/전남/
+- 경북: https://fwith.kr/area/경북/
+- 경남: https://fwith.kr/area/경남/
+- 제주: https://fwith.kr/area/제주/
+
+## 색인·정본 안내
+- 정본 도메인: https://fwith.kr (모든 페이지는 자기 URL을 canonical로 가리킵니다)
+- 사이트맵: https://fwith.kr/sitemap.xml — 색인 핵심 170 URL만 수록
+- 색인 정책(200 URL 시드 원칙): 홈·허브·가이드·정책·시도 17개 허브·서울 24개 구 허브·주요 대학병원·대형 장례식장 110곳 = 170 URL만 index, 나머지 지역·시설 페이지는 noindex,follow
+- 크롤링: robots.txt에서 검색봇(Googlebot·Yeti·bingbot)과 AI 검색·크롤러(GPTBot·OAI-SearchBot·ChatGPT-User·ClaudeBot·Claude-User·PerplexityBot·Applebot-Extended)를 허용
+- 최종 갱신: 2026-12-20

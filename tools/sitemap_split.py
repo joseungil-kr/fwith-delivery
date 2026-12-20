@@ -1,36 +1,63 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""sitemap_split.py — public/sitemap.xml 을 코어 + 200 URL 단위 하위 사이트맵 + 인덱스로 바꾼다.
+"""sitemap_split.py — 200 URL 시드 원칙에 맞춰 sitemap.xml 과 meta robots 를 정리한다.
 
-배경: 1,300~1,600 URL 을 한 파일로 한꺼번에 넘기면 구글이 '발견됨 – 색인 생성 안 됨'
-상태로 오래 세워 둔다. 코어(홈·섹션 허브·주요 대학병원·대형 장례식장)를 작은 파일로
-먼저 넘기고 나머지는 잘게 쪼개 크롤이 단계적으로 붙게 한다.
+배경: 1,300개가 넘는 URL 을 한꺼번에 index 로 열어 두면 구글이 '발견됨 – 색인 생성 안 됨'
+상태로 오래 세워 둔다. data/core_urls.json 에 정한 핵심 <200 URL(허브·가이드·정책·시도 허브·
+서울 시군구 허브·주요 대학병원/대형 장례식장)만 index 로 두고,
+- 나머지 페이지의 <meta name="robots"> 는 noindex,follow 로 바꾸고
+- sitemap.xml 에는 핵심 URL 만 남긴다.
 
 사용: hugo 빌드 후 `python3 tools/sitemap_split.py public`
 """
+import json
 import os
 import re
 import sys
 import urllib.parse
 
-CORE_MAX = 100   # 코어 파일 URL 상한
-CHUNK = 200      # 하위 사이트맵당 URL 수
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CORE_FILE = os.path.join(ROOT, "data", "core_urls.json")
 
-# 주요 대학병원·대형 병원 장례식장 (코어 우선 대상)
-MAJOR = (
-    "대학교병원", "대학병원", "의료원", "세브란스", "아산", "삼성서울", "서울대",
-    "고려대", "경희", "한양대", "중앙대", "순천향", "인하대", "아주대", "이대",
-    "건국대", "동국대", "연세대", "부산대", "경북대", "전남대", "전북대",
-    "충남대", "충북대", "울산대", "강원대", "제주대", "국립중앙의료원",
-    "보라매", "서울의료원", "상주제일",
-)
+ROBOTS_RE = re.compile(r'<meta[^>]*name=["\']?robots["\']?[^>]*>', re.I)
 
 
 def path_of(loc):
     return urllib.parse.unquote(urllib.parse.urlparse(loc).path)
 
 
+def patch_robots(public_dir, core_paths):
+    changed = 0
+    for dirpath, _dirs, files in os.walk(public_dir):
+        for name in files:
+            if name != "index.html":
+                continue
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, public_dir).replace(os.sep, "/")
+            url_path = "/" + rel[: -len("index.html")]
+            is_core = url_path in core_paths
+            tag = ('<meta name="robots" content="%s">'
+                   % ("index,follow,max-image-preview:large" if is_core else "noindex,follow"))
+            with open(full, encoding="utf-8") as fh:
+                html = fh.read()
+            if ROBOTS_RE.search(html):
+                new_html = ROBOTS_RE.sub(tag, html, count=1)
+            elif '<link rel="canonical"' in html:
+                new_html = html.replace('<link rel="canonical"', tag + '<link rel="canonical"', 1)
+            else:
+                new_html = html.replace("</head>", tag + "</head>", 1)
+            if new_html != html:
+                with open(full, "w", encoding="utf-8") as fh:
+                    fh.write(new_html)
+                changed += 1
+    return changed
+
+
 def main(public_dir):
+    with open(CORE_FILE, encoding="utf-8") as fh:
+        core = json.load(fh)
+    core_paths = set(core["paths"])
+
     src = os.path.join(public_dir, "sitemap.xml")
     with open(src, encoding="utf-8") as fh:
         xml = fh.read()
@@ -45,75 +72,23 @@ def main(public_dir):
         if m:
             entries.append((m.group(1), blk))
 
-    base = "https://" + urllib.parse.urlparse(entries[0][0]).netloc
+    kept = [blk for loc, blk in entries if path_of(loc) in core_paths]
+    found = {path_of(loc) for loc, _ in entries}
+    missing = sorted(core_paths - found)
 
-    def structural(p):
-        """홈·섹션 허브·가이드·정책 페이지·서울 지역 허브."""
-        if p == "/":
-            return True
-        if p in ("/funeral/", "/area/", "/guide/", "/page/"):
-            return True
-        if p.startswith("/guide/") or p.startswith("/page/"):
-            return True
-        if p.startswith("/area/") and p.count("/") == 3 and "/서울/" in p:
-            return True
-        return False
-
-    def major_facility(p):
-        return p.startswith("/funeral/") and p.rstrip("/") != "/funeral" and any(k in p for k in MAJOR)
-
-    core, rest = [], []
-    taken = set()
-    # 1차: 구조 페이지를 먼저 코어에 넣는다.
-    for loc, blk in entries:
-        p = path_of(loc)
-        if len(core) < CORE_MAX and structural(p):
-            core.append(blk)
-            taken.add(blk)
-    # 2차: 남은 자리에 주요 대학병원·대형 장례식장을 채운다.
-    for loc, blk in entries:
-        p = path_of(loc)
-        if len(core) >= CORE_MAX:
-            break
-        if blk not in taken and major_facility(p):
-            core.append(blk)
-            taken.add(blk)
-    # 3차: 나머지
-    for loc, blk in entries:
-        if blk not in taken:
-            rest.append(blk)
-
-    lastmods = re.findall(r"<lastmod>(.*?)</lastmod>", xml)
-    lastmod = max(lastmods)[:10] if lastmods else ""
-
-    def urlset(items):
-        return ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                + "".join(items) + "</urlset>")
-
-    written = ["sitemap-core.xml"]
-    with open(os.path.join(public_dir, "sitemap-core.xml"), "w", encoding="utf-8") as fh:
-        fh.write(urlset(core))
-
-    for n, start in enumerate(range(0, len(rest), CHUNK), 1):
-        name = "sitemap-%02d.xml" % n
-        written.append(name)
-        with open(os.path.join(public_dir, name), "w", encoding="utf-8") as fh:
-            fh.write(urlset(rest[start:start + CHUNK]))
-
-    parts = ['<?xml version="1.0" encoding="utf-8" standalone="yes"?>',
-             '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for name in written:
-        loc = "%s/%s" % (base, name)
-        stamp = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
-        parts.append("<sitemap><loc>%s</loc>%s</sitemap>" % (loc, stamp))
-    parts.append("</sitemapindex>")
+    out = ('<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+           + "".join(kept) + "</urlset>")
     with open(src, "w", encoding="utf-8") as fh:
-        fh.write("".join(parts))
+        fh.write(out)
 
-    total = len(core) + len(rest)
-    print("sitemap_split: total %d -> core %d + %d parts x %d (%s)"
-          % (total, len(core), len(written) - 1, CHUNK, ", ".join(written)))
+    changed = patch_robots(public_dir, core_paths)
+
+    print("sitemap_split: total %d -> index %d, noindex %d (html patched %d)%s"
+          % (len(entries), len(kept), len(entries) - len(kept), changed,
+             ", missing core %d" % len(missing) if missing else ""))
+    if missing:
+        print("sitemap_split: core paths not in sitemap: %s" % ", ".join(missing[:10]))
 
 
 if __name__ == "__main__":

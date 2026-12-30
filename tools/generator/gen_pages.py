@@ -41,7 +41,7 @@ TITLE_LETTERS = ["A", "B", "C", "D", "E"]
 
 def title_patterns(name: str, sigungu: str, phone: str) -> dict[str, str]:
     return {
-        "A": f"{sigungu} {name} 근조화환 배달 | 당일배송 · 24시간 접수 | 꽃이랑",
+        "A": f"{sigungu} {name} 근조화환 배달 | 당일배송 · 08:00~23:00 접수 | 꽃이랑",
         "B": f"{sigungu} {name} 근조화환 가격 및 주문 안내 — 꽃이랑 {phone}",
         "C": f"{sigungu} {name} 근조화환 · 조화 배달 | 꽃이랑",
         "D": f"{sigungu} {name} 화환 주문 | 근조화환 당일배송 안내 | 꽃이랑",
@@ -168,7 +168,7 @@ def main():
 
         front = {
             "title": pick_title(name, sigungu, site["phone"]),
-            "description": f"{name}({sido} {sigungu}) 근조화환 배달. 가격·리본 문구·배송 소요시간 안내. 24시간 주문 접수 {site['phone']}.",
+            "description": f"{name}({sido} {sigungu}) 근조화환 배달. 가격·리본 문구·배송 소요시간 안내. 매일 08:00~23:00 주문 접수 {site['phone']}.",
             "date": r["publish_at"],
             "lastmod": r["publish_at"],
             "url": r["url"],

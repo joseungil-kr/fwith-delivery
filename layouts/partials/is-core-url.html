@@ -1,0 +1,7 @@
+{{- /* 경로 문자열이 색인 허용(핵심 200 URL 시드) 목록에 있는지 판별한다. */ -}}
+{{- $u := . -}}
+{{- if strings.Contains $u "://" -}}{{- $u = (urls.Parse $u).Path -}}{{- end -}}
+{{- $p := strings.Trim (strings.TrimPrefix "/" $u) "/" -}}
+{{- $key := "/" -}}
+{{- if $p -}}{{- $key = printf "/%s/" $p -}}{{- end -}}
+{{- return (in (site.Data.core_urls.paths) $key) -}}

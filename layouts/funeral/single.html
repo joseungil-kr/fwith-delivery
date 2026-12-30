@@ -1,12 +1,13 @@
 {{ define "main" }}
 {{ $f := .Params.funeral }}
+{{ $srcCore := partial "is-core-page.html" . }}
 {{ partial "breadcrumb.html" . }}
 
 <h1>{{ $f.name }} 근조화환 배달</h1>
 <p>{{ $f.sido }} {{ $f.sigungu }} · {{ $f.addr }}<br>
 장례식장 대표번호 {{ $f.tel }}</p>
 
-<a class="cta" href="tel:{{ .Site.Data.site.site.phone }}">주문 전화 {{ .Site.Data.site.site.phone }}<small>24시간 접수 · 당일배송</small></a>
+<a class="cta" href="tel:{{ .Site.Data.site.site.phone }}">주문 전화 {{ .Site.Data.site.site.phone }}<small>08:00~23:00 접수 · 당일배송</small></a>
 
 <details class="toc">
   <summary>목차</summary>
@@ -30,7 +31,7 @@
 
 <h2 id="order">주문 방법</h2>
 <p>{{ $f.order_text }}</p>
-<a class="cta" href="tel:{{ .Site.Data.site.site.phone }}">주문 전화 {{ .Site.Data.site.site.phone }}<small>24시간 접수 · 당일배송</small></a>
+<a class="cta" href="tel:{{ .Site.Data.site.site.phone }}">주문 전화 {{ .Site.Data.site.site.phone }}<small>08:00~23:00 접수 · 당일배송</small></a>
 
 <h2 id="ribbon">근조 리본 문구 예시</h2>
 {{ partial "ribbonlist.html" . }}
@@ -44,18 +45,24 @@
 <details><summary>{{ .q }}</summary><p>{{ .a }}</p></details>
 {{ end }}
 
-<h2>{{ $f.sigungu }} 인근 장례식장</h2>
-<ul class="linklist">
-  {{ $funerals := where $.Site.RegularPages "Type" "funeral" }}
-  {{ range $f.nearby }}
-    {{ $slug := . }}
-    {{ with where $funerals ".Params.funeral.slug" $slug }}
-      {{ with index . 0 }}
-      <li><a href="{{ .Permalink }}">{{ .Params.funeral.name }}</a><span class="addr">{{ .Params.funeral.addr }}</span></li>
-      {{ end }}
+{{ $funerals := where $.Site.RegularPages "Type" "funeral" }}
+{{ $outNearby := slice }}
+{{ range $f.nearby }}
+  {{ $slug := . }}
+  {{ with where $funerals ".Params.funeral.slug" $slug }}
+    {{ with index . 0 }}
+      {{ if or (not $srcCore) (partial "is-core-page.html" .) }}{{ $outNearby = $outNearby | append . }}{{ end }}
     {{ end }}
   {{ end }}
+{{ end }}
+{{ if $outNearby }}
+<h2>{{ $f.sigungu }} 인근 장례식장</h2>
+<ul class="linklist">
+  {{ range $outNearby }}
+  <li><a href="{{ .Permalink }}">{{ .Params.funeral.name }}</a><span class="addr">{{ .Params.funeral.addr }}</span></li>
+  {{ end }}
 </ul>
+{{ end }}
 
 {{ partial "related.html" . }}
 {{ end }}

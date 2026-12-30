@@ -1,0 +1,5 @@
+{{- /* 색인 허용(핵심 200 URL 시드) 페이지인지 판별한다. data/core_urls.json 의 paths 와 비교. */ -}}
+{{- $p := strings.Trim (strings.TrimPrefix "/" .Path) "/" -}}
+{{- $key := "/" -}}
+{{- if $p -}}{{- $key = printf "/%s/" $p -}}{{- end -}}
+{{- return (in (site.Data.core_urls.paths) $key) -}}

@@ -2,9 +2,13 @@
 {{ partial "breadcrumb.html" . }}
 <h1>{{ replaceRE ` \| 꽃이랑$` "" .Title }}</h1>
 {{ .Content }}
+{{ $srcCore := partial "is-core-page.html" . }}
 <ul class="linklist">
   {{ range .Pages }}
+    {{ $linkOK := or (not $srcCore) (partial "is-core-page.html" .) }}
+    {{ if $linkOK }}
     <li><a href="{{ .Permalink }}">{{ replaceRE ` \| 꽃이랑$` "" .Title }}</a></li>
+    {{ end }}
   {{ end }}
 </ul>
 {{ end }}

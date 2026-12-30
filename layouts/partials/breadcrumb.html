@@ -1,23 +1,24 @@
+{{ $srcCore := partial "is-core-page.html" . }}
 {{ $items := slice (dict "name" "홈" "url" "/") }}
 {{ if eq .RelPermalink "/funeral/" }}
-  {{ $items = $items | append (dict "name" .Title "url" .Permalink) }}
+  {{ $items = $items | append (dict "name" .Title "url" "/funeral/") }}
 {{ else if and .IsPage (eq .Type "funeral") }}
   {{ $f := .Params.funeral }}
   {{ $items = $items | append (dict "name" $f.sido "url" (printf "/area/%s/" $f.sido)) }}
   {{ $items = $items | append (dict "name" $f.sigungu "url" (printf "/area/%s/%s/" $f.sido $f.sigungu_slug)) }}
-  {{ $items = $items | append (dict "name" (printf "%s 근조화환" $f.name) "url" .Permalink) }}
+  {{ $items = $items | append (dict "name" (printf "%s 근조화환" $f.name) "url" (printf "/funeral/%s/" $f.slug)) }}
 {{ else if eq .RelPermalink "/area/" }}
-  {{ $items = $items | append (dict "name" "지역별 안내" "url" .Permalink) }}
+  {{ $items = $items | append (dict "name" "지역별 안내" "url" "/area/") }}
 {{ else if eq .Type "area" }}
   {{ $a := .Params.area }}
   {{ $items = $items | append (dict "name" $a.sido "url" (printf "/area/%s/" $a.sido)) }}
   {{ if eq $a.level "sigungu" }}
-    {{ $items = $items | append (dict "name" $a.sigungu "url" .Permalink) }}
+    {{ $items = $items | append (dict "name" $a.sigungu "url" (printf "/area/%s/%s/" $a.sido $a.sigungu_slug)) }}
   {{ end }}
 {{ else if eq .Section "guide" }}
   {{ $items = $items | append (dict "name" "가이드" "url" "/guide/") }}
-  {{ if ne .RelPermalink "/guide/" }}{{ $items = $items | append (dict "name" (replaceRE ` \| 꽃이랑$` "" .Title) "url" .Permalink) }}{{ end }}
+  {{ if ne .RelPermalink "/guide/" }}{{ $items = $items | append (dict "name" (replaceRE ` \| 꽃이랑$` "" .Title) "url" .RelPermalink) }}{{ end }}
 {{ end }}
 <nav class="breadcrumb" aria-label="breadcrumb">
-  {{ range $i, $it := $items }}{{ if $i }} &gt; {{ end }}{{ if eq (add $i 1) (len $items) }}<span>{{ $it.name }}</span>{{ else }}<a href="{{ $it.url }}">{{ $it.name }}</a>{{ end }}{{ end }}
+  {{ range $i, $it := $items }}{{ if $i }} &gt; {{ end }}{{ if eq (add $i 1) (len $items) }}<span>{{ $it.name }}</span>{{ else if or (not $srcCore) (partial "is-core-url.html" $it.url) }}<a href="{{ $it.url }}">{{ $it.name }}</a>{{ else }}<span>{{ $it.name }}</span>{{ end }}{{ end }}
 </nav>
